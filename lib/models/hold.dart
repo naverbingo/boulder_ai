@@ -30,7 +30,12 @@ class HoldPoint {
     this.color = HoldColor.unknown,
     this.hand = true,
     this.foot = true,
-    this.match = false,
+    this.match = true,
+    this.allowFootMatch = true,
+    this.normalizedWidth,
+    this.normalizedHeight,
+    this.rotationDegree = 0,
+    this.sizeConfidence,
   }) : id = id ?? _nextId++,
        size = normalizeSize(size) {
     if (id != null && id >= _nextId) {
@@ -47,6 +52,17 @@ class HoldPoint {
   bool hand;
   bool foot;
   bool match;
+  bool allowFootMatch;
+  double? normalizedWidth;
+  double? normalizedHeight;
+  double rotationDegree;
+  double? sizeConfidence;
+
+  bool get allowHandMatch => match;
+
+  set allowHandMatch(bool value) {
+    match = value;
+  }
 
   HoldPoint clone() {
     return HoldPoint(
@@ -59,6 +75,11 @@ class HoldPoint {
       hand: hand,
       foot: foot,
       match: match,
+      allowFootMatch: allowFootMatch,
+      normalizedWidth: normalizedWidth,
+      normalizedHeight: normalizedHeight,
+      rotationDegree: rotationDegree,
+      sizeConfidence: sizeConfidence,
     );
   }
 
@@ -98,9 +119,20 @@ class HoldPoint {
           : HoldColor.values.byName(colorName),
       hand: (map['hand'] as int? ?? 1) == 1,
       foot: (map['foot'] as int? ?? 1) == 1,
-      match: (map['match'] as int? ?? 0) == 1,
+      match: (map['match'] as int? ?? 1) == 1,
+      allowFootMatch: (map['allow_foot_match'] as int? ?? 1) == 1,
+      normalizedWidth: (map['normalized_width'] as num?)?.toDouble(),
+      normalizedHeight: (map['normalized_height'] as num?)?.toDouble(),
+      rotationDegree: (map['rotation_degree'] as num?)?.toDouble() ?? 0,
+      sizeConfidence: (map['size_confidence'] as num?)?.toDouble(),
     );
   }
+
+  double get effectiveNormalizedWidth =>
+      normalizedWidth ?? (size / 1000).clamp(0.01, 0.30).toDouble();
+
+  double get effectiveNormalizedHeight =>
+      normalizedHeight ?? effectiveNormalizedWidth;
 
   Color get markerColor {
     if (color != HoldColor.unknown) {

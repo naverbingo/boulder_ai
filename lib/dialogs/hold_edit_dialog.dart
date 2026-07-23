@@ -175,9 +175,17 @@ Future<void> showHoldEditDialog({
                   _HoldOptionSwitch(
                     title: '양손 매치 가능',
                     subtitle: '한 홀드에 양손을 함께 올릴 수 있음',
-                    value: hold.match,
+                    value: hold.allowHandMatch,
                     onChanged: (value) => updateProperty(() {
-                      hold.match = value;
+                      hold.allowHandMatch = value;
+                    }),
+                  ),
+                  _HoldOptionSwitch(
+                    title: 'Foot match',
+                    subtitle: 'Allow both feet on this hold.',
+                    value: hold.allowFootMatch,
+                    onChanged: (value) => updateProperty(() {
+                      hold.allowFootMatch = value;
                     }),
                   ),
                   const SizedBox(height: 16),
